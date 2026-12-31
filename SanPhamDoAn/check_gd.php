@@ -1,0 +1,1 @@
+<?php header("Content-Type: text/plain; charset=utf-8"); echo "gd=".(extension_loaded("gd")?"OK":"THIEU")."\nmbstring=".(extension_loaded("mbstring")?"OK":"THIEU")."\ndom=".(extension_loaded("dom")?"OK":"THIEU")."\nini=".php_ini_loaded_file()."\n"; ?>
