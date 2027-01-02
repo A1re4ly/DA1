@@ -33,16 +33,6 @@ try {
         $soDonChoDuyet = (int)$s->fetchColumn();
     }
 } catch (Exception $e) { /* Bỏ qua nếu bảng chưa có dữ liệu */ }
-
-// [MỚI] Số hợp đồng đang chờ nhân viên hiện tại ký điện tử
-$soHdChoKy = 0;
-try {
-    if (!empty($currentUser['id_nv'])) {
-        $sHd = $pdo->prepare("SELECT COUNT(*) FROM hop_dong_lao_dong WHERE id_nv = :nv AND trang_thai_ky = 'Chờ ký'");
-        $sHd->execute([':nv' => $currentUser['id_nv']]);
-        $soHdChoKy = (int)$sHd->fetchColumn();
-    }
-} catch (Exception $e) { /* Bỏ qua nếu chưa chạy patch SQL */ }
 ?>
 <!DOCTYPE html>
 <html lang="vi">
@@ -68,11 +58,9 @@ try {
                 <h2>HỆ THỐNG QUẢN LÝ NHÂN SỰ</h2>
             </div>
             <div class="user-profile">
-                <!-- [MỚI] Cộng số hợp đồng chờ ký vào chuông thông báo -->
-                <?php $tongThongBao = $soDonChoDuyet + $soHdChoKy; ?>
-                <i class="fa-regular fa-bell icon-btn" title="<?= $soDonChoDuyet ?> đơn chờ duyệt, <?= $soHdChoKy ?> hợp đồng chờ ký"></i>
-                <?php if ($tongThongBao > 0): ?>
-                    <span class="badge" style="background:#fef2f2;color:#ef4444;margin-left:-10px;"><?= $tongThongBao ?></span>
+                <i class="fa-regular fa-bell icon-btn" title="<?= $soDonChoDuyet ?> đơn chờ duyệt"></i>
+                <?php if ($soDonChoDuyet > 0): ?>
+                    <span class="badge" style="background:#fef2f2;color:#ef4444;margin-left:-10px;"><?= $soDonChoDuyet ?></span>
                 <?php endif; ?>
                 <img src="https://ui-avatars.com/api/?name=<?= urlencode($currentUser['ten']) ?>&background=3b82f6&color=fff" alt="Avatar" class="avatar">
                 <span class="user-name"><?= htmlspecialchars($currentUser['ten']) ?></span>
@@ -100,12 +88,6 @@ try {
                 <li class="menu-item<?= isActive('bangchamcong.php', $currentFile) ?>">
                     <a href="bangchamcong.php"><i class="fa-solid fa-lock-open"></i> <span>Mở khoá bảng công</span></a>
                 </li>
-                <!-- [MỚI - TUỲ CHỌN] Hiện link Hợp đồng cho Admin nếu có quyền NHANVIEN_SUA -->
-                <?php if (coQuyen('NHANVIEN_SUA')): ?>
-                <li class="menu-item<?= isActive('hopdong.php', $currentFile) ?>">
-                    <a href="hopdong.php"><i class="fa-solid fa-file-contract"></i> <span>Hợp đồng lao động</span></a>
-                </li>
-                <?php endif; ?>
                 <li class="menu-item has-submenu<?= isOpenIf(['phongban.php','chucvu.php','cauhinhhethong.php'], $currentFile) ?>">
                     <a href="javascript:void(0)" class="menu-toggle">
                         <i class="fa-solid fa-gears"></i><span>Danh mục & Cấu hình</span>
@@ -210,16 +192,6 @@ try {
             </li>
             <li class="menu-item<?= isActive('hoso_canhan.php', $currentFile) ?>">
                 <a href="hoso_canhan.php"><i class="fa-solid fa-id-card"></i> <span>Hồ sơ của tôi</span></a>
-            </li>
-            <!-- [MỚI] Mục Hợp đồng của tôi kèm badge chờ ký -->
-            <li class="menu-item<?= isActive('hopdong_canhan.php', $currentFile) ?>">
-                <a href="hopdong_canhan.php">
-                    <i class="fa-solid fa-file-signature"></i>
-                    <span>Hợp đồng của tôi</span>
-                    <?php if ($soHdChoKy > 0): ?>
-                        <span class="badge badge-warning" style="margin-left:auto;"><?= $soHdChoKy ?></span>
-                    <?php endif; ?>
-                </a>
             </li>
             <li class="menu-item<?= isActive('chamcong_canhan.php', $currentFile) ?>">
                 <a href="chamcong_canhan.php"><i class="fa-solid fa-calendar-check"></i> <span>Chấm công của tôi</span></a>
